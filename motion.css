@@ -1,0 +1,149 @@
+@charset "UTF-8";
+/* TUBA RELIEF motion system.
+   Everything sits inside one media query, so print and reduced-motion visitors get the
+   finished page with no movement. Hidden starting states (.fx) are only ever added by
+   app.js, to content still below the screen, so nothing is hidden if scripts fail.
+
+   Durations  --t1 feedback · --t2 reveals · --t3 large shapes and drawn lines
+   Easing     --glide decelerates · --settle decelerates with a long, soft landing */
+
+@media screen and (prefers-reduced-motion:no-preference){
+:root{
+  --t1:.35s; --t2:.75s; --t3:1.1s;
+  --glide:cubic-bezier(.22,.7,.2,1);
+  --settle:cubic-bezier(.16,1,.3,1);
+}
+
+/* ---------- 1. Hero entrance (complete at about 1.5s) ---------- */
+@keyframes line-up{from{transform:translateY(1.18em)}}
+@keyframes rise{from{transform:translateY(28px);opacity:0}}
+@keyframes land{from{transform:translate(15%,-17%) rotate(9deg);opacity:0}45%{opacity:1}}
+.mask{clip-path:inset(-.12em -.12em -.2em -.12em)}
+.mask>span{animation:line-up .85s var(--settle) backwards}
+.hero .line:nth-child(1) .mask>span{animation-delay:.05s}
+.hero .line:nth-child(2) .mask:nth-child(1)>span{animation-delay:.18s}
+.hero .line:nth-child(2) .mask:nth-child(2)>span{animation-delay:.3s}
+.perched{animation:land 1.2s .28s var(--settle) backwards;transform-origin:60% 92%}
+.hero-intro{animation:rise .7s .62s var(--glide) backwards}
+.hero-actions>*{animation:rise .65s .76s var(--glide) backwards}
+.hero-actions>*+*{animation-delay:.86s}
+@media(max-width:700px){.hero-intro{animation-delay:.42s}.hero-actions>*{animation-delay:.56s}.hero-actions>*+*{animation-delay:.66s}}
+/* Same voice on the policy pages and 404. The draft notice never animates. */
+.doc-page h1,.lost h1{animation:rise .8s .05s var(--settle) backwards}
+.crumbs,.doc-lead,.lost .lead{animation:rise .7s .18s var(--glide) backwards}
+.lost img{animation:land 1.2s .15s var(--settle) backwards}
+
+/* ---------- 2. Hero artwork: float and pointer depth ---------- */
+@keyframes float{from{transform:none}to{transform:translateY(-11px) rotate(-.9deg)}}
+.perched img{animation:float 3.6s 1.5s ease-in-out infinite alternate;transform-origin:55% 95%}
+.hero.is-away .perched img,.is-hidden .perched img,.hero.is-paused .perched img{animation-play-state:paused}
+.bird-depth{transform:translate(var(--px,0px),var(--py,0px))}
+/* Phones and tablets: one slow breath, then rest */
+@media(hover:none),(max-width:1080px){.perched img{animation-iteration-count:2;animation-duration:2.4s}}
+
+/* ---------- 3. Reveal system ---------- */
+.fx-label{opacity:0;transform:translateX(-24px)}
+.fx-label::before{transform:scaleX(0);transform-origin:0 50%}
+.fx-label.in{opacity:1;transform:none;transition:opacity .5s var(--d) var(--glide),transform .6s var(--d) var(--glide)}
+.fx-label.in::before{transform:none;transition:transform .7s calc(var(--d) + .12s) var(--settle)}
+
+.fx-rise{opacity:0;transform:translateY(30px)}
+.fx-rise.in{opacity:1;transform:none;transition:opacity .6s var(--d) var(--glide),transform var(--t2) var(--d) var(--glide)}
+
+.fx-step{opacity:0;transform:translateY(20px)}
+.fx-step.in{opacity:1;transform:none;transition:opacity .5s var(--d) var(--glide),transform .55s var(--d) var(--glide)}
+
+/* Headlines: app.js wraps words, then removes the wrappers when the reveal is done */
+.fx-lines .wd{display:inline-block;clip-path:inset(-.12em -.12em -.22em -.12em)}
+.fx-lines .wd>span{display:inline-block;transform:translateY(1.25em)}
+.fx-lines.in .wd>span{transform:none;transition:transform .8s calc(var(--d) + var(--l,0)*.11s) var(--settle)}
+
+/* Photograph: the hand-cut mat opens, then the picture settles inside it */
+.cut-frame{overflow:clip}
+.fx-cut{transform:translateY(34px) rotate(-1.6deg);opacity:0}
+.fx-cut img{transform:scale(1.07)}
+.fx-cut.in{transform:none;opacity:1;transition:opacity .6s var(--d),transform var(--t3) var(--d) var(--settle)}
+.fx-cut.in img{transform:none;transition:transform 1.6s var(--d) var(--glide)}
+
+/* ---------- 4. The idea behind our mark ---------- */
+.air path{stroke-dasharray:1 1.2}
+.fx-mark .meaning-mark{opacity:0;transform:scale(.94)}
+.fx-mark .air path{stroke-dashoffset:1.1}
+.fx-mark.in .meaning-mark{opacity:1;transform:none;transition:opacity .7s var(--d),transform 1.2s var(--d) var(--settle)}
+.fx-mark.in .air path{stroke-dashoffset:0;transition:stroke-dashoffset 1.7s calc(var(--d) + .45s) cubic-bezier(.5,.1,.2,1)}
+.fx-mark.in .air-bird path+path{transition-delay:calc(var(--d) + .65s)}
+.fx-mark.in .air-hand path{transition-delay:calc(var(--d) + 1.15s)}
+.fx-mark.in .air-hand path+path{transition-delay:calc(var(--d) + 1.35s)}
+.fx-left{opacity:0;transform:translateX(-32px)}
+.fx-right{opacity:0;transform:translateX(32px)}
+.fx-left.in,.fx-right.in{opacity:1;transform:none;transition:opacity .7s var(--d) var(--glide),transform .8s var(--d) var(--glide)}
+/* Afterwards the lines drift a little with ordinary scrolling, where supported */
+@supports(animation-timeline:view()){
+  @keyframes drift{from{transform:translateX(-22px)}to{transform:translateX(22px)}}
+  .air-bird{animation:drift linear both;animation-timeline:view()}
+  .air-hand{animation:drift linear both reverse;animation-timeline:view()}
+}
+
+/* ---------- 5. Focus-area rows ---------- */
+.area-list li::after{transition:transform .6s var(--glide)}
+.area-list h3{transition:transform .5s var(--glide)}
+.fx-row{border-color:transparent!important}
+.fx-row::before{content:"";position:absolute;left:0;top:-1px;width:100%;height:1px;background:var(--green-line);transform:scaleX(0);transform-origin:0 50%}
+.area-heart.fx-row::before{height:2px;background:var(--terra)}
+.fx-row h3{opacity:0;transform:translateX(-30px)}
+.fx-row p{opacity:0;transform:translateY(22px)}
+.fx-row.in::before{transform:none;transition:transform .9s var(--d) var(--settle)}
+.fx-row.in h3,.fx-row.in p{opacity:1;transform:none;transition:opacity .6s calc(var(--d) + .14s) var(--glide),transform .7s calc(var(--d) + .14s) var(--glide)}
+.fx-row.in p{transition-delay:calc(var(--d) + .26s)}
+
+/* ---------- 6. How we work: three fingers reach in and settle ---------- */
+@keyframes reach{0%{transform:translateX(-104%)}68%{transform:translateX(14px)}100%{transform:none}}
+.fx-strand h3{transform:translateX(-104%)}
+.fx-strand p{opacity:0;transform:translateX(-30px)}
+.fx-strand.in h3{transform:none;animation:reach 1.15s var(--d) cubic-bezier(.3,.6,.25,1) backwards}
+.fx-strand.in p{opacity:1;transform:none;transition:opacity .65s calc(var(--d) + .62s) var(--glide),transform .75s calc(var(--d) + .62s) var(--glide)}
+
+/* ---------- 7. Organizational status: the line draws, columns follow it ---------- */
+.fx-stage::before{clip-path:inset(0 100% 0 0)}
+.fx-stage>*{opacity:0;transform:translateY(28px)}
+.fx-stage.in::before{clip-path:inset(0);transition:clip-path .5s var(--d) linear}
+.fx-stage.in>*{opacity:1;transform:none;transition:opacity .6s calc(var(--d) + .5s) var(--glide),transform .75s calc(var(--d) + .5s) var(--glide)}
+.fx-stage.in>ul{transition-delay:calc(var(--d) + .62s)}
+
+/* ---------- 8. Documents ---------- */
+.doc-sheet{transition:background-color .4s}
+.doc-paper,.doc-view{transition:transform .5s var(--settle),background-size .5s var(--glide)}
+.doc-paper::after{transition:opacity .45s}
+
+/* ---------- 9. Questions ---------- */
+.faq summary::before,.faq summary::after{transition:transform .45s var(--glide)}
+.faq details>div{transition:transform .45s var(--glide),opacity .35s}
+.faq details:not([open])>div,.faq details.is-closing>div{transform:translateY(-10px);opacity:0}
+
+/* ---------- 10. Navigation, contact, buttons ---------- */
+.site-header::before,.header-row,.brand img{transition:transform .45s var(--glide),border-color .3s}
+
+.button{background:linear-gradient(var(--terra-ink),var(--terra-ink)) 0 0/0 100% no-repeat var(--green);transition:background-size .45s var(--glide)}
+.button:hover,.button:focus-visible{background-color:var(--green);background-size:100% 100%}
+
+@keyframes redraw{0%{background-size:100% 3px;background-position:100% 100%}42%{background-size:0 3px;background-position:100% 100%}43%{background-size:0 3px;background-position:0 100%}100%{background-size:100% 3px;background-position:0 100%}}
+.email-link:hover,.email-link:focus-visible{background-size:100% 3px;animation:redraw .95s var(--glide)}
+.fx-email{clip-path:inset(-10% 100% -10% 0);background-size:0 3px}
+.fx-email.in{clip-path:inset(-10% -2% -10% 0);background-size:100% 3px;transition:clip-path .95s var(--d) var(--glide),background-size 1s calc(var(--d) + .5s) var(--glide)}
+.copy-email svg path{transition:opacity .2s}
+.copy-email.is-copied .i-done{transition:stroke-dashoffset .45s .08s var(--glide),opacity .1s}
+@keyframes confirm{40%{transform:scale(1.035)}}
+.copy-email.is-copied{animation:confirm .45s var(--glide)}
+
+/* Mobile menu: a curtain drops, then the links arrive one after another */
+.menu-panel{clip-path:inset(0);transition:clip-path .45s var(--glide)}
+.menu-panel.is-leaving{clip-path:inset(0 0 100% 0);transition:clip-path .38s cubic-bezier(.5,0,.3,1)}
+.menu-links li,.menu-contact{opacity:0;transform:translateY(26px);transition:opacity .2s,transform .3s}
+.menu-panel:popover-open :is(.menu-links li,.menu-contact){opacity:1;transform:none;transition:opacity .5s var(--d,.45s) var(--glide),transform .6s var(--d,.45s) var(--glide)}
+.menu-panel.is-leaving:popover-open :is(.menu-links li,.menu-contact){opacity:0;transform:translateY(-14px);transition:opacity .2s,transform .3s}
+.menu-links li:nth-child(1){--d:.12s}.menu-links li:nth-child(2){--d:.17s}.menu-links li:nth-child(3){--d:.22s}.menu-links li:nth-child(4){--d:.27s}.menu-links li:nth-child(5){--d:.32s}.menu-links li:nth-child(6){--d:.37s}.menu-links li:nth-child(7){--d:.42s}
+@starting-style{
+  .menu-panel:popover-open{clip-path:inset(0 0 100% 0)}
+  .menu-panel:popover-open :is(.menu-links li,.menu-contact){opacity:0;transform:translateY(26px)}
+}
+}
